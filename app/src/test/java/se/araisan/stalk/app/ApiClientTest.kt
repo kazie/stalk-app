@@ -105,7 +105,7 @@ class ApiClientTest :
             // Collection endpoint, no trailing slash (a trailing slash 404s on the server).
             recorded.url.encodedPath shouldBe "/api/coords"
             val body = recorded.body?.utf8().orEmpty()
-            body shouldContain "\"name\":\"Carol\""
+            body shouldContain """"name":"Carol""""
             body shouldContain "\"latitude\":12.34"
             body shouldContain "\"longitude\":56.78"
         }
