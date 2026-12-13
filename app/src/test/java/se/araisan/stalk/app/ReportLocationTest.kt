@@ -30,7 +30,7 @@ class ReportLocationTest :
             val recorded = server.takeRequest()
             recorded.method shouldBe "POST"
             val body = recorded.body?.utf8().orEmpty()
-            body shouldContain "\"name\":\"Alice\""
+            body shouldContain """"name":"Alice""""
             body shouldContain "\"latitude\":12.34"
             body shouldContain "\"longitude\":56.78"
         }
