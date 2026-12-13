@@ -5,6 +5,12 @@ on:
     branches: [ master ]
   pull_request:
     branches: [ master ]
+  # Weekly run on master, an hour before Dependabot's Saturday round (~21:20 UTC). It
+  # saves a fresh Gradle cache for the PRs to start from, and builds master after the
+  # bot's merges (merges made with GITHUB_TOKEN start no push runs).
+  schedule:
+    - cron: '0 20 * * 6'
+  workflow_dispatch:
 
 env:
   API_KEY: TEST_API_KEY
@@ -29,7 +35,12 @@ jobs:
         with:
           distribution: 'temurin' # Same vendor as flake.nix (temurin-bin-25)
           java-version: '25'      # Runs Gradle; app compiles with jvmToolchain(17)
-          cache: gradle
+
+      # Caches Gradle User Home. Unlike setup-java's `cache: gradle` (exact key only, so
+      # every dependency bump started empty), it falls back to the newest earlier entry.
+      # Saves only on master (read-only on PRs) and drops unused files before saving.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
 
       # Step 3: Android SDK is preinstalled on ubuntu-latest runners, including
       # platform 37 and build-tools 37.0.0 (matching app/build.gradle.kts), so no
@@ -37,7 +48,7 @@ jobs:
 
       # Step 4: Install dependencies
       - name: Gradle dependencies
-        run: ./gradlew dependencies --scan --parallel
+        run: ./gradlew dependencies --parallel
 
       # Step 5: Build the project
       - name: Build with Gradle
